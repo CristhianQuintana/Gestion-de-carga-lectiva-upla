@@ -7,7 +7,7 @@ import {
   Publico,
 } from '../../../shared/decorators/seguridad.decorators';
 import { UsuarioActual } from '../../../shared/decorators/usuario-actual.decorator';
-import { IdentidadAutenticada } from '../domain/identidad';
+import { COOKIE_CSRF, IdentidadAutenticada } from '../domain/identidad';
 import { LoginDto } from '../dto/login.dto';
 import { AutenticacionService } from '../application/autenticacion.service';
 
@@ -50,7 +50,8 @@ export class AutenticacionController {
   @Autenticado()
   @Get('sesion')
   @ApiOperation({ summary: 'Obtener la identidad autenticada en el servidor' })
-  sesion(@UsuarioActual() identidad: IdentidadAutenticada) {
-    return this.autenticacion.perfilDesdeIdentidad(identidad);
+  sesion(@UsuarioActual() identidad: IdentidadAutenticada, @Req() request: Request) {
+    const csrfToken = request.cookies?.[COOKIE_CSRF] as string | undefined;
+    return this.autenticacion.perfilDesdeIdentidad(identidad, csrfToken);
   }
 }

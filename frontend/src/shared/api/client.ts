@@ -7,6 +7,8 @@ export class ApiError extends Error {
   }
 }
 
+const CSRF_STORAGE = 'upla_csrf_token';
+
 function leerCookie(nombre: string): string | null {
   const encontrada = document.cookie
     .split('; ')
@@ -15,6 +17,22 @@ function leerCookie(nombre: string): string | null {
     return null;
   }
   return decodeURIComponent(encontrada.slice(nombre.length + 1));
+}
+
+/** CSRF cross-origen: la cookie del API no es legible desde el frontend; se guarda tras login/sesión. */
+export function guardarCsrf(token: string | undefined | null): void {
+  if (!token) {
+    return;
+  }
+  sessionStorage.setItem(CSRF_STORAGE, token);
+}
+
+export function limpiarCsrf(): void {
+  sessionStorage.removeItem(CSRF_STORAGE);
+}
+
+function leerCsrf(): string | null {
+  return sessionStorage.getItem(CSRF_STORAGE) ?? leerCookie('upla_csrf');
 }
 
 /**
@@ -34,6 +52,10 @@ export function apiUrl(path: string): string {
   return `${base}${relativa}`;
 }
 
+function esSondaSesion(path: string): boolean {
+  return path.includes('/autenticacion/sesion') || path.includes('/autenticacion/login');
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const metodo = (init.method ?? 'GET').toUpperCase();
   const headers = new Headers(init.headers);
@@ -42,7 +64,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
   if (metodo !== 'GET' && metodo !== 'HEAD') {
-    const csrf = leerCookie('upla_csrf');
+    const csrf = leerCsrf();
     if (csrf) {
       headers.set('X-CSRF-Token', csrf);
     }
@@ -57,9 +79,12 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   const cuerpo = (await respuesta.json().catch(() => ({}))) as {
     message?: string | string[];
+    csrfToken?: string;
   };
   if (!respuesta.ok) {
-    if (respuesta.status === 401 && !path.includes('/autenticacion/login')) {
+    // La sonda de sesión/login no debe expulsar una sesión recién establecida.
+    if (respuesta.status === 401 && !esSondaSesion(path)) {
+      limpiarCsrf();
       window.dispatchEvent(new CustomEvent(EVENTO_SESION_INVALIDA));
       throw new ApiError('Su sesión expiró. Vuelva a iniciar sesión.', 401);
     }
@@ -67,6 +92,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       ? cuerpo.message.join(' ')
       : cuerpo.message ?? 'No se pudo completar la operación.';
     throw new ApiError(mensaje, respuesta.status);
+  }
+  if (cuerpo.csrfToken) {
+    guardarCsrf(cuerpo.csrfToken);
   }
   return cuerpo as T;
 }
@@ -90,12 +118,14 @@ export interface Sesion {
   apellidos: string;
   roles: string[];
   permisos: string[];
+  csrfToken?: string;
 }
 
 export async function descargar(path: string, nombre: string): Promise<void> {
   const respuesta = await fetch(apiUrl(path), { credentials: 'include' });
   if (!respuesta.ok) {
     if (respuesta.status === 401) {
+      limpiarCsrf();
       window.dispatchEvent(new CustomEvent(EVENTO_SESION_INVALIDA));
       throw new ApiError('Su sesión expiró. Vuelva a iniciar sesión.', 401);
     }

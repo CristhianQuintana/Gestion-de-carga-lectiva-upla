@@ -95,7 +95,7 @@ export class AutenticacionService {
       referenciaId: usuario.idUsuario,
       accion: 'LOGIN',
     });
-    return this.perfil(usuario);
+    return { ...this.perfil(usuario), csrfToken: csrf };
   }
 
   async logout(identidad: IdentidadAutenticada | undefined, respuesta: Response): Promise<void> {
@@ -114,7 +114,7 @@ export class AutenticacionService {
     this.limpiarCookies(respuesta);
   }
 
-  perfilDesdeIdentidad(identidad: IdentidadAutenticada) {
+  perfilDesdeIdentidad(identidad: IdentidadAutenticada, csrfToken?: string) {
     return {
       idUsuario: identidad.idUsuario.toString(),
       correo: identidad.correo,
@@ -122,6 +122,7 @@ export class AutenticacionService {
       apellidos: identidad.apellidos,
       roles: identidad.roles,
       permisos: identidad.permisos,
+      ...(csrfToken ? { csrfToken } : {}),
     };
   }
 
@@ -152,33 +153,31 @@ export class AutenticacionService {
     };
   }
 
+  private opcionesCookie(secure: boolean, ttlMinutos?: number) {
+    // Frontend y API viven en subdominios distintos de onrender.com (sitios separados
+    // por la Public Suffix List): hace falta SameSite=None; Secure y Partitioned (CHIPS).
+    const sameSite = secure ? ('none' as const) : ('lax' as const);
+    return {
+      secure,
+      sameSite,
+      path: '/',
+      ...(secure ? { partitioned: true } : {}),
+      ...(ttlMinutos != null ? { maxAge: ttlMinutos * 60 * 1000 } : {}),
+    };
+  }
+
   private escribirCookies(respuesta: Response, token: string, csrf: string, ttlMinutos: number) {
     const secure = this.config.get<string>('COOKIE_SECURE') === 'true';
-    // En despliegue HTTPS con frontend y API en orígenes distintos se requiere SameSite=None.
-    const sameSite = secure ? ('none' as const) : ('lax' as const);
-    const maxAge = ttlMinutos * 60 * 1000;
-    respuesta.cookie(COOKIE_SESION, token, {
-      httpOnly: true,
-      secure,
-      sameSite,
-      path: '/',
-      maxAge,
-    });
-    respuesta.cookie(COOKIE_CSRF, csrf, {
-      httpOnly: false,
-      secure,
-      sameSite,
-      path: '/',
-      maxAge,
-    });
+    const base = this.opcionesCookie(secure, ttlMinutos);
+    respuesta.cookie(COOKIE_SESION, token, { ...base, httpOnly: true });
+    respuesta.cookie(COOKIE_CSRF, csrf, { ...base, httpOnly: false });
   }
 
   private limpiarCookies(respuesta: Response) {
     const secure = this.config.get<string>('COOKIE_SECURE') === 'true';
-    const sameSite = secure ? ('none' as const) : ('lax' as const);
-    const opciones = { path: '/', secure, sameSite };
-    respuesta.clearCookie(COOKIE_SESION, { ...opciones, httpOnly: true });
-    respuesta.clearCookie(COOKIE_CSRF, { ...opciones, httpOnly: false });
+    const base = this.opcionesCookie(secure);
+    respuesta.clearCookie(COOKIE_SESION, { ...base, httpOnly: true });
+    respuesta.clearCookie(COOKIE_CSRF, { ...base, httpOnly: false });
   }
 
   async revocarSesiones(idUsuario: bigint): Promise<void> {
