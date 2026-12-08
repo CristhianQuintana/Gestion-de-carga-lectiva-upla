@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -41,12 +41,12 @@ export function PeriodosPage() {
     queryKey: ['periodos', q, page, pageSize],
     queryFn: () =>
       api<Pagina<Periodo>>(
-        `/api/v1/periodos?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
+        `/periodos?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
       ),
   });
   const crear = useMutation({
     mutationFn: (cuerpo: Record<string, string>) =>
-      api('/api/v1/periodos', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api('/periodos', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setAbierto(false);
       setAviso(null);
@@ -56,7 +56,7 @@ export function PeriodosPage() {
   });
   const estado = useMutation({
     mutationFn: (input: { id: string; estado: string }) =>
-      api(`/api/v1/periodos/${input.id}`, { method: 'PATCH', body: JSON.stringify({ estado: input.estado }) }),
+      api(`/periodos/${input.id}`, { method: 'PATCH', body: JSON.stringify({ estado: input.estado }) }),
     onSuccess: async () => {
       await cliente.invalidateQueries({ queryKey: ['periodos'] });
     },

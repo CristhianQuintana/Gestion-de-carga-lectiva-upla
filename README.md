@@ -44,6 +44,7 @@ npm run dev
 | `COOKIE_SECURE` | `true` solo con HTTPS |
 | `SEED_PASSWORD` | Clave inicial de las cuentas institucionales |
 | `SWAGGER_ENABLED` | Publica OpenAPI |
+| `VITE_API_URL` | Base del frontend hacia la API **incluyendo** `/api/v1` (local: `/api/v1`; Render: `https://…onrender.com/api/v1`) |
 
 No hay secretos de producción en el repositorio. Cambie `SEED_PASSWORD` antes de cualquier entorno compartido.
 

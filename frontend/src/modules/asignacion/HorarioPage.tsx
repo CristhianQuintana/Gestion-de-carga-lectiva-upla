@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -48,7 +48,7 @@ export function HorarioPage() {
     queryKey: ['asignaciones', 'horario', periodo, idDocente],
     queryFn: () => {
       const filtro = idDocente ? `&idDocente=${idDocente}` : '';
-      return api<Pagina<Asignacion>>(`/api/v1/asignaciones?pageSize=100&idPeriodo=${periodo}${filtro}`);
+      return api<Pagina<Asignacion>>(`/asignaciones?pageSize=100&idPeriodo=${periodo}${filtro}`);
     },
     enabled: Boolean(periodo) && (!veTodos || Boolean(idDocente)),
   });

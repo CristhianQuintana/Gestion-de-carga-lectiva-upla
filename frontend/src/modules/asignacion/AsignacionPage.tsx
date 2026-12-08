@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+﻿import { useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -88,14 +88,14 @@ export function AsignacionPage() {
 
   const cobertura = useQuery({
     queryKey: ['cobertura-asignacion', periodo],
-    queryFn: () => api<Cobertura>(`/api/v1/asignaciones/cobertura?idPeriodo=${periodo}`),
+    queryFn: () => api<Cobertura>(`/asignaciones/cobertura?idPeriodo=${periodo}`),
     enabled: veCobertura && Boolean(periodo),
   });
   const asignaciones = useQuery({
     queryKey: ['asignaciones', periodo, page, pageSize],
     queryFn: () =>
       api<Pagina<Asignacion>>(
-        `/api/v1/asignaciones?page=${page}&pageSize=${pageSize}&idPeriodo=${periodo}`,
+        `/asignaciones?page=${page}&pageSize=${pageSize}&idPeriodo=${periodo}`,
       ),
     enabled: Boolean(periodo),
   });
@@ -107,7 +107,7 @@ export function AsignacionPage() {
 
   const evaluar = useMutation({
     mutationFn: (cuerpo: Record<string, unknown>) =>
-      api<Evaluacion>('/api/v1/asignaciones/evaluar', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api<Evaluacion>('/asignaciones/evaluar', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: (respuesta) => {
       setEvaluacion(respuesta);
       setAviso(null);
@@ -116,7 +116,7 @@ export function AsignacionPage() {
   });
   const confirmar = useMutation({
     mutationFn: (cuerpo: Record<string, unknown>) =>
-      api<Evaluacion>('/api/v1/asignaciones', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api<Evaluacion>('/asignaciones', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async (respuesta) => {
       setEvaluacion(respuesta);
       setAviso(`Asignación confirmada. El servidor registró ${respuesta.horasAsignadas} horas.`);

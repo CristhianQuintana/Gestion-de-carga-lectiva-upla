@@ -17,10 +17,22 @@ function leerCookie(nombre: string): string | null {
   return decodeURIComponent(encontrada.slice(nombre.length + 1));
 }
 
-const base = import.meta.env.VITE_API_URL ?? '';
+/**
+ * Base de la API (incluye el prefijo /api/v1).
+ * Local: /api/v1 (proxy Vite) | Render: https://backend-eodu.onrender.com/api/v1
+ * Los callers deben usar rutas relativas sin repetir /api/v1 (p. ej. /autenticacion/login).
+ */
+const configured = String(import.meta.env.VITE_API_URL ?? '').trim();
+const base = (configured || '/api/v1').replace(/\/$/, '');
 
 /** Emite cuando el backend responde 401 para limpiar la sesión en AuthProvider. */
 export const EVENTO_SESION_INVALIDA = 'upla:sesion-invalida';
+
+/** Construye URL absoluta a partir de una ruta relativa al prefijo de la API. */
+export function apiUrl(path: string): string {
+  const relativa = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${relativa}`;
+}
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const metodo = (init.method ?? 'GET').toUpperCase();
@@ -35,7 +47,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       headers.set('X-CSRF-Token', csrf);
     }
   }
-  const respuesta = await fetch(`${base}${path}`, {
+  const respuesta = await fetch(apiUrl(path), {
     ...init,
     headers,
     credentials: 'include',
@@ -81,7 +93,7 @@ export interface Sesion {
 }
 
 export async function descargar(path: string, nombre: string): Promise<void> {
-  const respuesta = await fetch(`${base}${path}`, { credentials: 'include' });
+  const respuesta = await fetch(apiUrl(path), { credentials: 'include' });
   if (!respuesta.ok) {
     if (respuesta.status === 401) {
       window.dispatchEvent(new CustomEvent(EVENTO_SESION_INVALIDA));

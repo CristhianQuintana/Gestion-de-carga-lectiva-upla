@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -57,13 +57,13 @@ export function PropuestasPage() {
     queryKey: ['propuestas', periodo, page, pageSize],
     queryFn: () =>
       api<Pagina<Propuesta>>(
-        `/api/v1/propuestas?page=${page}&pageSize=${pageSize}&idPeriodo=${periodo}`,
+        `/propuestas?page=${page}&pageSize=${pageSize}&idPeriodo=${periodo}`,
       ),
     enabled: Boolean(periodo),
   });
   const detalle = useQuery({
     queryKey: ['propuesta', seleccion],
-    queryFn: () => api<Detalle>(`/api/v1/propuestas/${seleccion}`),
+    queryFn: () => api<Detalle>(`/propuestas/${seleccion}`),
     enabled: Boolean(seleccion),
   });
   const actual = detalle.data;
@@ -79,7 +79,7 @@ export function PropuestasPage() {
   }
   const crear = useMutation({
     mutationFn: (cuerpo: { idPeriodo: string; titulo: string }) =>
-      api<Detalle>('/api/v1/propuestas', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api<Detalle>('/propuestas', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: (respuesta) => invalidar(respuesta),
     onError: (error) => setAviso(mensajeError(error)),
   });
@@ -106,7 +106,7 @@ export function PropuestasPage() {
       .map((linea) => linea.trim())
       .filter(Boolean);
     dictaminar.mutate({
-      ruta: `/api/v1/propuestas/${actual.idPropuesta}/versiones/${version.idVersion}/revision`,
+      ruta: `/propuestas/${actual.idPropuesta}/versiones/${version.idVersion}/revision`,
       body: {
         dictamen: String(datos.get('dictamen')),
         comentario: String(datos.get('comentario') ?? ''),
@@ -122,7 +122,7 @@ export function PropuestasPage() {
     }
     const datos = new FormData(evento.currentTarget);
     dictaminar.mutate({
-      ruta: `/api/v1/propuestas/${actual.idPropuesta}/versiones/${version.idVersion}/decision`,
+      ruta: `/propuestas/${actual.idPropuesta}/versiones/${version.idVersion}/decision`,
       body: { resultado: String(datos.get('resultado')), motivo: String(datos.get('motivo') ?? '') },
     });
   }
@@ -230,17 +230,17 @@ export function PropuestasPage() {
             ) : null}
             <div className="flex flex-wrap gap-2">
               {puedeCrear && version.estado === 'BORRADOR' ? (
-                <Boton tipo="button" variante="secundario" onClick={() => operar.mutate(`/api/v1/propuestas/${actual.idPropuesta}/versiones/${version.idVersion}/instantanea`)}>
+                <Boton tipo="button" variante="secundario" onClick={() => operar.mutate(`/propuestas/${actual.idPropuesta}/versiones/${version.idVersion}/instantanea`)}>
                   Actualizar instantánea
                 </Boton>
               ) : null}
               {puedeEnviar && version.estado === 'BORRADOR' ? (
-                <Boton tipo="button" onClick={() => operar.mutate(`/api/v1/propuestas/${actual.idPropuesta}/versiones/${version.idVersion}/enviar`)}>
+                <Boton tipo="button" onClick={() => operar.mutate(`/propuestas/${actual.idPropuesta}/versiones/${version.idVersion}/enviar`)}>
                   Enviar a revisión
                 </Boton>
               ) : null}
               {puedeCrear && (version.estado === 'OBSERVADA' || version.estado === 'RECHAZADA') ? (
-                <Boton tipo="button" onClick={() => operar.mutate(`/api/v1/propuestas/${actual.idPropuesta}/versiones`)}>
+                <Boton tipo="button" onClick={() => operar.mutate(`/propuestas/${actual.idPropuesta}/versiones`)}>
                   Nueva versión
                 </Boton>
               ) : null}

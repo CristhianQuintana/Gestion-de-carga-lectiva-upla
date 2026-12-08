@@ -1,4 +1,4 @@
-import { FormEvent, useRef, useState } from 'react';
+﻿import { FormEvent, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, descargar, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -55,12 +55,12 @@ export function EvaluacionPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const indicadores = useQuery({
     queryKey: ['evaluacion', periodo],
-    queryFn: () => api<Respuesta>(`/api/v1/evaluacion/indicadores?idPeriodo=${periodo}`),
+    queryFn: () => api<Respuesta>(`/evaluacion/indicadores?idPeriodo=${periodo}`),
     enabled: Boolean(periodo),
   });
   const capturar = useMutation({
     mutationFn: (cuerpo: Record<string, unknown>) =>
-      api<Respuesta>('/api/v1/evaluacion/capturas', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api<Respuesta>('/evaluacion/capturas', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setAviso(null);
       await cliente.invalidateQueries({ queryKey: ['evaluacion', periodo] });
@@ -210,7 +210,7 @@ export function EvaluacionPage() {
               tipo="button"
               variante="secundario"
               onClick={() => {
-                void descargar(`/api/v1/evaluacion/evidencia?fase=PRETEST&idPeriodo=${periodo}`, 'evidencia-pretest.csv').catch(
+                void descargar(`/evaluacion/evidencia?fase=PRETEST&idPeriodo=${periodo}`, 'evidencia-pretest.csv').catch(
                   (error) => setAviso(mensajeError(error)),
                 );
               }}
@@ -221,7 +221,7 @@ export function EvaluacionPage() {
               tipo="button"
               variante="secundario"
               onClick={() => {
-                void descargar(`/api/v1/evaluacion/evidencia?fase=POSTEST&idPeriodo=${periodo}`, 'evidencia-postest.csv').catch(
+                void descargar(`/evaluacion/evidencia?fase=POSTEST&idPeriodo=${periodo}`, 'evidencia-postest.csv').catch(
                   (error) => setAviso(mensajeError(error)),
                 );
               }}

@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useState } from 'react';
+﻿import { FormEvent, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -57,24 +57,24 @@ export function DemandaPage() {
 
   const periodos = useQuery({
     queryKey: ['periodos', 'demanda'],
-    queryFn: () => api<Pagina<Periodo>>('/api/v1/periodos?pageSize=20'),
+    queryFn: () => api<Pagina<Periodo>>('/periodos?pageSize=20'),
   });
   const periodoActivo = periodos.data?.data.find((fila) => fila.estado === 'ACTIVO') ?? periodos.data?.data[0];
   const periodo = idPeriodo || periodoActivo?.idPeriodo || '';
 
   const situacion = useQuery({
     queryKey: ['demanda-situacion', periodo],
-    queryFn: () => api<RespuestaSituacion>(`/api/v1/demandas/situacion?idPeriodo=${periodo}`),
+    queryFn: () => api<RespuestaSituacion>(`/demandas/situacion?idPeriodo=${periodo}`),
     enabled: Boolean(periodo),
   });
   const fuentes = useQuery({
     queryKey: ['fuentes', 'DEMANDA'],
-    queryFn: () => api<Pagina<Fuente>>('/api/v1/fuentes?tipo=DEMANDA&pageSize=50'),
+    queryFn: () => api<Pagina<Fuente>>('/fuentes?tipo=DEMANDA&pageSize=50'),
   });
 
   const crear = useMutation({
     mutationFn: (cuerpo: Record<string, unknown>) =>
-      api<{ estado: string }>('/api/v1/demandas', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api<{ estado: string }>('/demandas', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async (respuesta) => {
       setAbierto(false);
       setAviso(

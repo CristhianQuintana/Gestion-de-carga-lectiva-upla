@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -44,17 +44,17 @@ export function DocentesPage() {
     queryKey: ['docentes', q, page, pageSize],
     queryFn: () =>
       api<Pagina<Docente>>(
-        `/api/v1/docentes?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
+        `/docentes?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
       ),
   });
   const dedicaciones = useQuery({
     queryKey: ['dedicaciones'],
-    queryFn: () => api<Dedicacion[]>('/api/v1/tipos-dedicacion'),
+    queryFn: () => api<Dedicacion[]>('/tipos-dedicacion'),
     enabled: puedeEditar,
   });
   const crear = useMutation({
     mutationFn: (cuerpo: Record<string, string>) =>
-      api('/api/v1/docentes', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api('/docentes', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setAbierto(false);
       await cliente.invalidateQueries({ queryKey: ['docentes'] });
@@ -63,7 +63,7 @@ export function DocentesPage() {
   });
   const desactivar = useMutation({
     mutationFn: (id: string) =>
-      api(`/api/v1/docentes/${id}`, { method: 'PATCH', body: JSON.stringify({ estado: false }) }),
+      api(`/docentes/${id}`, { method: 'PATCH', body: JSON.stringify({ estado: false }) }),
     onSuccess: async () => {
       await cliente.invalidateQueries({ queryKey: ['docentes'] });
     },

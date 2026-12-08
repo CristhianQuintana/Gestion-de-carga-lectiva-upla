@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
+﻿import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, EVENTO_SESION_INVALIDA, Sesion } from '../api/client';
 
@@ -17,7 +17,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: ['sesion'],
     queryFn: async () => {
       try {
-        return await api<Sesion>('/api/v1/autenticacion/sesion');
+        return await api<Sesion>('/autenticacion/sesion');
       } catch {
         return null;
       }
@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sesion: consulta.data ?? undefined,
       cargando: consulta.isLoading,
       ingresar: async (correo, contrasena) => {
-        const sesion = await api<Sesion>('/api/v1/autenticacion/login', {
+        const sesion = await api<Sesion>('/autenticacion/login', {
           method: 'POST',
           body: JSON.stringify({ correo, contrasena }),
         });
@@ -47,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       salir: async () => {
         try {
-          await api('/api/v1/autenticacion/logout', { method: 'POST' });
+          await api('/autenticacion/logout', { method: 'POST' });
         } finally {
           queryClient.setQueryData(['sesion'], null);
         }

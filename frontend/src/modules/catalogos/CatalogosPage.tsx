@@ -1,4 +1,4 @@
-import { FormEvent, useState, type ReactNode } from 'react';
+﻿import { FormEvent, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -83,16 +83,16 @@ function Asignaturas() {
   const lista = useListaPaginada<Asignatura>(
     'asignaturas',
     (page, pageSize, q) =>
-      `/api/v1/asignaturas?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
+      `/asignaturas?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
   );
   const ciclos = useQuery({
     queryKey: ['ciclos', 'opciones'],
-    queryFn: () => api<Pagina<Ciclo>>('/api/v1/ciclos?pageSize=100'),
+    queryFn: () => api<Pagina<Ciclo>>('/ciclos?pageSize=100'),
     enabled: puede,
   });
   const crear = useMutation({
     mutationFn: (cuerpo: Record<string, unknown>) =>
-      api('/api/v1/asignaturas', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api('/asignaturas', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setAbierto(false);
       setIncluyePractica(true);
@@ -186,10 +186,10 @@ function Ciclos() {
   const lista = useListaPaginada<Ciclo>(
     'ciclos',
     (page, pageSize, q) =>
-      `/api/v1/ciclos?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
+      `/ciclos?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
   );
   const crear = useMutation({
-    mutationFn: (cuerpo: Record<string, string>) => api('/api/v1/ciclos', { method: 'POST', body: JSON.stringify(cuerpo) }),
+    mutationFn: (cuerpo: Record<string, string>) => api('/ciclos', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setAbierto(false);
       await cliente.invalidateQueries({ queryKey: ['ciclos'] });
@@ -244,20 +244,20 @@ function Secciones() {
   const lista = useListaPaginada<Seccion>(
     'secciones',
     (page, pageSize, q) =>
-      `/api/v1/secciones?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
+      `/secciones?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
   );
   const asignaturas = useQuery({
     queryKey: ['asignaturas', 'opciones'],
-    queryFn: () => api<Pagina<Asignatura>>('/api/v1/asignaturas?pageSize=100'),
+    queryFn: () => api<Pagina<Asignatura>>('/asignaturas?pageSize=100'),
     enabled: puede,
   });
   const periodos = useQuery({
     queryKey: ['periodos', 'opciones'],
-    queryFn: () => api<Pagina<{ idPeriodo: string; codigo: string }>>('/api/v1/periodos?pageSize=100'),
+    queryFn: () => api<Pagina<{ idPeriodo: string; codigo: string }>>('/periodos?pageSize=100'),
     enabled: puede,
   });
   const crear = useMutation({
-    mutationFn: (cuerpo: Record<string, unknown>) => api('/api/v1/secciones', { method: 'POST', body: JSON.stringify(cuerpo) }),
+    mutationFn: (cuerpo: Record<string, unknown>) => api('/secciones', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setAbierto(false);
       await cliente.invalidateQueries({ queryKey: ['secciones'] });
@@ -334,15 +334,15 @@ function Componentes() {
   const [aviso, setAviso] = useState<string | null>(null);
   const lista = useListaPaginada<Componente>(
     'componentes',
-    (page, pageSize) => `/api/v1/componentes?page=${page}&pageSize=${pageSize}`,
+    (page, pageSize) => `/componentes?page=${page}&pageSize=${pageSize}`,
   );
   const secciones = useQuery({
     queryKey: ['secciones', 'opciones'],
-    queryFn: () => api<Pagina<Seccion>>('/api/v1/secciones?pageSize=100'),
+    queryFn: () => api<Pagina<Seccion>>('/secciones?pageSize=100'),
     enabled: puede,
   });
   const crear = useMutation({
-    mutationFn: (cuerpo: Record<string, unknown>) => api('/api/v1/componentes', { method: 'POST', body: JSON.stringify(cuerpo) }),
+    mutationFn: (cuerpo: Record<string, unknown>) => api('/componentes', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setAbierto(false);
       await cliente.invalidateQueries({ queryKey: ['componentes'] });

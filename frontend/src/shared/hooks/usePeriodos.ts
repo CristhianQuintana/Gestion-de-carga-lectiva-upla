@@ -13,7 +13,7 @@ export function usePeriodos(clave = 'periodos') {
   const [idPeriodo, setIdPeriodo] = useState('');
   const consulta = useQuery({
     queryKey: [clave],
-    queryFn: () => api<Pagina<PeriodoOpcion>>('/api/v1/periodos?pageSize=50'),
+    queryFn: () => api<Pagina<PeriodoOpcion>>('/periodos?pageSize=50'),
   });
   const vigente = useMemo(
     () => consulta.data?.data.find((fila) => fila.estado === 'ACTIVO') ?? null,

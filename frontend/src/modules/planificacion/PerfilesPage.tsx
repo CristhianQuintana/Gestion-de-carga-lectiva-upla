@@ -1,6 +1,6 @@
-import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, Pagina, tienePermiso } from '../../shared/api/client';
+import { api, apiUrl, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
 import { DocenteAutocomplete } from '../../shared/components/DocenteAutocomplete';
 import { Aviso, Boton, Campo, FilaVacia, Modal, PageHeader, Paginacion, Tabla, inputClase, mensajeError } from '../../shared/components/ui';
@@ -42,20 +42,20 @@ export function PerfilesPage() {
 
   const requisitos = useQuery({
     queryKey: ['requisitos'],
-    queryFn: () => api<{ data: Requisito[] }>('/api/v1/requisitos-perfil'),
+    queryFn: () => api<{ data: Requisito[] }>('/requisitos-perfil'),
   });
   const perfiles = useQuery({
     queryKey: ['perfiles'],
-    queryFn: () => api<{ data: Perfil[] }>('/api/v1/perfiles-docentes'),
+    queryFn: () => api<{ data: Perfil[] }>('/perfiles-docentes'),
   });
   const asignaturas = useQuery({
     queryKey: ['asignaturas', 'perfiles'],
-    queryFn: () => api<Pagina<Asignatura>>('/api/v1/asignaturas?pageSize=100'),
+    queryFn: () => api<Pagina<Asignatura>>('/asignaturas?pageSize=100'),
     enabled: puedeEditar,
   });
   const crearRequisito = useMutation({
     mutationFn: (cuerpo: Record<string, unknown>) =>
-      api('/api/v1/requisitos-perfil', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api('/requisitos-perfil', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setAbierto(null);
       await cliente.invalidateQueries({ queryKey: ['requisitos'] });
@@ -72,14 +72,14 @@ export function PerfilesPage() {
         form.set('descripcion', `Evidencia de perfil — ${String(datos.get('idRequisito') ?? '')}`);
         form.set('codigo', `PERFIL-${Date.now()}`);
         form.set('archivo', archivo);
-        const fuente = await api<{ idFuente: string }>('/api/v1/fuentes/archivo', {
+        const fuente = await api<{ idFuente: string }>('/fuentes/archivo', {
           method: 'POST',
           body: form,
         });
         idFuente = fuente.idFuente;
       }
       const vigenteHasta = String(datos.get('vigenteHasta') ?? '');
-      return api('/api/v1/perfiles-docentes', {
+      return api('/perfiles-docentes', {
         method: 'POST',
         body: JSON.stringify({
           idDocente: idDocentePerfil,
@@ -172,7 +172,7 @@ export function PerfilesPage() {
                   {fila.idFuente ? (
                     <a
                       className="text-[12px] font-semibold text-primary"
-                      href={`/api/v1/fuentes/${fila.idFuente}/archivo`}
+                      href={apiUrl(`/fuentes/${fila.idFuente}/archivo`)}
                       target="_blank"
                       rel="noreferrer"
                     >

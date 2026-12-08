@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, Pagina } from '../../shared/api/client';
 import { Buscador, FilaVacia, PageHeader, Paginacion, Tabla } from '../../shared/components/ui';
@@ -20,7 +20,7 @@ export function AuditoriaPage() {
     queryKey: ['auditoria', q, page, pageSize],
     queryFn: () =>
       api<Pagina<Evento>>(
-        `/api/v1/auditoria?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
+        `/auditoria?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
       ),
   });
   return (

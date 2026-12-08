@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -59,7 +59,7 @@ export function DisponibilidadPage() {
 
   const fuentes = useQuery({
     queryKey: ['fuentes', 'DISPONIBILIDAD'],
-    queryFn: () => api<Pagina<Fuente>>('/api/v1/fuentes?tipo=DISPONIBILIDAD&pageSize=20'),
+    queryFn: () => api<Pagina<Fuente>>('/fuentes?tipo=DISPONIBILIDAD&pageSize=20'),
     enabled: puedeEditar,
   });
 
@@ -74,18 +74,18 @@ export function DisponibilidadPage() {
 
   const consulta = useQuery({
     queryKey: ['disponibilidades', periodo, idDocente, diaSemana, hora, page, pageSize],
-    queryFn: () => api<Consulta>(`/api/v1/disponibilidades?${params.toString()}`),
+    queryFn: () => api<Consulta>(`/disponibilidades?${params.toString()}`),
     enabled: Boolean(periodo),
   });
   const cobertura = useQuery({
     queryKey: ['cobertura', periodo],
-    queryFn: () => api<Cobertura>(`/api/v1/disponibilidades/cobertura?idPeriodo=${periodo}`),
+    queryFn: () => api<Cobertura>(`/disponibilidades/cobertura?idPeriodo=${periodo}`),
     enabled: veTodos && Boolean(periodo),
   });
 
   const crear = useMutation({
     mutationFn: (cuerpo: Record<string, unknown>) =>
-      api('/api/v1/disponibilidades', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api('/disponibilidades', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setAbierto(false);
       setAviso(null);

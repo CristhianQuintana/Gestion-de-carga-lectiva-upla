@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -44,12 +44,12 @@ export function UsuariosPage() {
     queryKey: ['usuarios', q, page, pageSize],
     queryFn: () =>
       api<Pagina<Usuario>>(
-        `/api/v1/usuarios?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
+        `/usuarios?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(q)}`,
       ),
   });
   const crear = useMutation({
     mutationFn: (cuerpo: Record<string, unknown>) =>
-      api('/api/v1/usuarios', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api('/usuarios', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async () => {
       setModo(null);
       await cliente.invalidateQueries({ queryKey: ['usuarios'] });
@@ -58,7 +58,7 @@ export function UsuariosPage() {
   });
   const editar = useMutation({
     mutationFn: (input: { id: string; cuerpo: Record<string, unknown> }) =>
-      api(`/api/v1/usuarios/${input.id}`, { method: 'PATCH', body: JSON.stringify(input.cuerpo) }),
+      api(`/usuarios/${input.id}`, { method: 'PATCH', body: JSON.stringify(input.cuerpo) }),
     onSuccess: async () => {
       setModo(null);
       setSeleccionado(null);
@@ -68,7 +68,7 @@ export function UsuariosPage() {
   });
   const clave = useMutation({
     mutationFn: (input: { id: string; contrasena: string }) =>
-      api(`/api/v1/usuarios/${input.id}/contrasena`, {
+      api(`/usuarios/${input.id}/contrasena`, {
         method: 'PATCH',
         body: JSON.stringify({ contrasena: input.contrasena }),
       }),
@@ -82,7 +82,7 @@ export function UsuariosPage() {
   });
   const estado = useMutation({
     mutationFn: (input: { id: string; estado: boolean }) =>
-      api(`/api/v1/usuarios/${input.id}/estado`, {
+      api(`/usuarios/${input.id}/estado`, {
         method: 'PATCH',
         body: JSON.stringify({ estado: input.estado }),
       }),

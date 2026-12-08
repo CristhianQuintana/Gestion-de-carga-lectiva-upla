@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, Pagina, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -35,22 +35,22 @@ export function ReglasPage() {
 
   const reglas = useQuery({
     queryKey: ['reglas'],
-    queryFn: () => api<{ data: Regla[] }>('/api/v1/reglas-carga'),
+    queryFn: () => api<{ data: Regla[] }>('/reglas-carga'),
   });
   const periodos = useQuery({
     queryKey: ['periodos', 'reglas'],
-    queryFn: () => api<Pagina<Periodo>>('/api/v1/periodos?pageSize=20'),
+    queryFn: () => api<Pagina<Periodo>>('/periodos?pageSize=20'),
     enabled: puedeEditar,
   });
   const dedicaciones = useQuery({
     queryKey: ['dedicaciones'],
-    queryFn: () => api<Dedicacion[]>('/api/v1/tipos-dedicacion'),
+    queryFn: () => api<Dedicacion[]>('/tipos-dedicacion'),
     enabled: puedeEditar,
   });
 
   const crear = useMutation({
     mutationFn: (cuerpo: Record<string, unknown>) =>
-      api<Regla>('/api/v1/reglas-carga', { method: 'POST', body: JSON.stringify(cuerpo) }),
+      api<Regla>('/reglas-carga', { method: 'POST', body: JSON.stringify(cuerpo) }),
     onSuccess: async (regla) => {
       setAbierto(false);
       setAviso(

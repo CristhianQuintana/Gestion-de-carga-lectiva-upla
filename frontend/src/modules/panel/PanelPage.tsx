@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+﻿import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { api } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -40,7 +40,7 @@ export function PanelPage() {
   const { sesion } = useAuth();
   const consulta = useQuery({
     queryKey: ['panel'],
-    queryFn: () => api<Resumen>('/api/v1/panel/resumen'),
+    queryFn: () => api<Resumen>('/panel/resumen'),
   });
   const conteos = consulta.data?.conteos;
   const esDocente = consulta.data?.modo === 'docente';

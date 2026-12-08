@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, Pagina, descargar, tienePermiso } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthProvider';
@@ -35,7 +35,7 @@ export function ReportesPage() {
   const [aviso, setAviso] = useState<string | null>(null);
   const propuestas = useQuery({
     queryKey: ['propuestas', 'reportes'],
-    queryFn: () => api<Pagina<Propuesta>>('/api/v1/propuestas?pageSize=50'),
+    queryFn: () => api<Pagina<Propuesta>>('/propuestas?pageSize=50'),
   });
   const opciones = (propuestas.data?.data ?? []).flatMap((propuesta) =>
     propuesta.versiones.map((version) => ({
@@ -46,12 +46,12 @@ export function ReportesPage() {
   const version = idVersion || opciones[0]?.idVersion || '';
   const cobertura = useQuery({
     queryKey: ['reporte-cobertura', version],
-    queryFn: () => api<Cobertura>(`/api/v1/reportes/cobertura?idVersion=${version}`),
+    queryFn: () => api<Cobertura>(`/reportes/cobertura?idVersion=${version}`),
     enabled: Boolean(version),
   });
   const carga = useQuery({
     queryKey: ['reporte-carga', version],
-    queryFn: () => api<Carga>(`/api/v1/reportes/carga-docente?idVersion=${version}`),
+    queryFn: () => api<Carga>(`/reportes/carga-docente?idVersion=${version}`),
     enabled: Boolean(version),
   });
   const resumen = cobertura.data?.resumen;
@@ -101,8 +101,8 @@ export function ReportesPage() {
         ) : null}
         {puedeExportar && version ? (
           <div className="flex gap-2">
-            <Boton tipo="button" variante="secundario" onClick={() => { void descargar(`/api/v1/reportes/exportar?idVersion=${version}&formato=csv`, 'cobertura.csv').catch((error) => setAviso(mensajeError(error))); }}>CSV</Boton>
-            <Boton tipo="button" variante="secundario" onClick={() => { void descargar(`/api/v1/reportes/exportar?idVersion=${version}&formato=pdf`, 'cobertura.pdf').catch((error) => setAviso(mensajeError(error))); }}>PDF</Boton>
+            <Boton tipo="button" variante="secundario" onClick={() => { void descargar(`/reportes/exportar?idVersion=${version}&formato=csv`, 'cobertura.csv').catch((error) => setAviso(mensajeError(error))); }}>CSV</Boton>
+            <Boton tipo="button" variante="secundario" onClick={() => { void descargar(`/reportes/exportar?idVersion=${version}&formato=pdf`, 'cobertura.pdf').catch((error) => setAviso(mensajeError(error))); }}>PDF</Boton>
           </div>
         ) : null}
         <Tabla columnas={['Asignatura', 'Sección', 'Tipo', 'Requeridas', 'Cubiertas']}>

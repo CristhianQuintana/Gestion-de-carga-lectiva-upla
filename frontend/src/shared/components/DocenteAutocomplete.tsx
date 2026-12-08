@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, Pagina } from '../api/client';
 import { Campo, inputClase } from './ui';
@@ -44,7 +44,7 @@ export function DocenteAutocomplete({
     queryKey: ['docentes-autocomplete', debounced],
     queryFn: () =>
       api<Pagina<DocenteOpcion>>(
-        `/api/v1/docentes?page=1&pageSize=8&q=${encodeURIComponent(debounced)}`,
+        `/docentes?page=1&pageSize=8&q=${encodeURIComponent(debounced)}`,
       ),
     enabled: abierto && debounced.length >= 2 && !deshabilitado,
   });
