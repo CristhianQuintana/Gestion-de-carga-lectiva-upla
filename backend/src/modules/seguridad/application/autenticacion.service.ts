@@ -154,18 +154,20 @@ export class AutenticacionService {
 
   private escribirCookies(respuesta: Response, token: string, csrf: string, ttlMinutos: number) {
     const secure = this.config.get<string>('COOKIE_SECURE') === 'true';
+    // En despliegue HTTPS con frontend y API en orígenes distintos se requiere SameSite=None.
+    const sameSite = secure ? ('none' as const) : ('lax' as const);
     const maxAge = ttlMinutos * 60 * 1000;
     respuesta.cookie(COOKIE_SESION, token, {
       httpOnly: true,
       secure,
-      sameSite: 'lax',
+      sameSite,
       path: '/',
       maxAge,
     });
     respuesta.cookie(COOKIE_CSRF, csrf, {
       httpOnly: false,
       secure,
-      sameSite: 'lax',
+      sameSite,
       path: '/',
       maxAge,
     });
@@ -173,7 +175,8 @@ export class AutenticacionService {
 
   private limpiarCookies(respuesta: Response) {
     const secure = this.config.get<string>('COOKIE_SECURE') === 'true';
-    const opciones = { path: '/', secure, sameSite: 'lax' as const };
+    const sameSite = secure ? ('none' as const) : ('lax' as const);
+    const opciones = { path: '/', secure, sameSite };
     respuesta.clearCookie(COOKIE_SESION, { ...opciones, httpOnly: true });
     respuesta.clearCookie(COOKIE_CSRF, { ...opciones, httpOnly: false });
   }
