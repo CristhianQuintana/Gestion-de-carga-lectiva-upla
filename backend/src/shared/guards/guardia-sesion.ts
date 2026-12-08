@@ -33,37 +33,28 @@ export class GuardiaSesion implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<Request & { user?: IdentidadAutenticada }>();
-    const bearer = request.header('authorization');
+    const bearerHeader = request.header('authorization');
     const tokenBearer =
-      bearer && /^Bearer\s+/i.test(bearer) ? bearer.replace(/^Bearer\s+/i, '').trim() : undefined;
-    const token =
-      (request.cookies?.[COOKIE_SESION] as string | undefined) ||
-      (tokenBearer && tokenBearer.length > 0 ? tokenBearer : undefined);
-    if (!token) {
+      bearerHeader && /^Bearer\s+/i.test(bearerHeader)
+        ? bearerHeader.replace(/^Bearer\s+/i, '').trim()
+        : undefined;
+    const tokenCookie = request.cookies?.[COOKIE_SESION] as string | undefined;
+    // Preferir Bearer: en Render las cookies cross-site pueden ser viejas/revocadas y bloqueaban la sesión.
+    const candidatos = [tokenBearer, tokenCookie].filter((valor): valor is string => Boolean(valor));
+    if (candidatos.length === 0) {
       throw new UnauthorizedException('Su sesión expiró. Vuelva a iniciar sesión.');
     }
 
-    const sesion = await this.prisma.sesion.findUnique({
-      where: { tokenHash: hashToken(token) },
-      include: {
-        usuario: {
-          include: {
-            roles: {
-              include: {
-                rol: {
-                  include: {
-                    permisos: { include: { permiso: true } },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    });
-
     const ahora = new Date();
-    if (!sesion || sesion.revocadaEn || sesion.expiraEn <= ahora || !sesion.usuario.estado) {
+    let sesion: Awaited<ReturnType<typeof this.cargarSesion>> | null = null;
+    for (const token of candidatos) {
+      const candidata = await this.cargarSesion(token);
+      if (candidata && !candidata.revocadaEn && candidata.expiraEn > ahora && candidata.usuario.estado) {
+        sesion = candidata;
+        break;
+      }
+    }
+    if (!sesion) {
       throw new UnauthorizedException('Su sesión expiró. Vuelva a iniciar sesión.');
     }
 
@@ -97,5 +88,26 @@ export class GuardiaSesion implements CanActivate {
       permisos,
     };
     return true;
+  }
+
+  private cargarSesion(token: string) {
+    return this.prisma.sesion.findUnique({
+      where: { tokenHash: hashToken(token) },
+      include: {
+        usuario: {
+          include: {
+            roles: {
+              include: {
+                rol: {
+                  include: {
+                    permisos: { include: { permiso: true } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
   }
 }
