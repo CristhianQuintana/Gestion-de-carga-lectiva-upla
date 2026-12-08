@@ -1,0 +1,14 @@
+{
+  "name": "sistema-carga-lectiva-upla",
+  "private": true,
+  "description": "Sistema web de gestión de carga lectiva docente — Facultad de Medicina Humana, UPLA",
+  "scripts": {
+    "dev:db": "docker compose up -d postgres",
+    "dev:api": "npm run start:dev --prefix backend",
+    "dev:web": "npm run dev --prefix frontend",
+    "test": "npm test --prefix backend && npm test --prefix frontend",
+    "test:unit": "npm run test:unit --prefix backend && npm test --prefix frontend",
+    "test:e2e": "npm run test:e2e --prefix backend",
+    "build": "npm run build --prefix backend && npm run build --prefix frontend"
+  }
+}

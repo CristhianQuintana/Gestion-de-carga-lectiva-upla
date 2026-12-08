@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: upla-postgres
+    environment:
+      POSTGRES_USER: upla
+      POSTGRES_PASSWORD: upla_dev
+      POSTGRES_DB: upla_carga
+    ports:
+      - "5432:5432"
+    volumes:
+      - upla_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U upla -d upla_carga"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.api
+    container_name: upla-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://upla:upla_dev@postgres:5432/upla_carga?schema=public
+      FRONTEND_ORIGIN: http://localhost:8080
+      PORT: 3000
+      SESSION_TTL_MINUTES: 30
+      COOKIE_SECURE: "false"
+      SEED_PASSWORD: Cambiar.Esta.Clave.2026
+      SWAGGER_ENABLED: "true"
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.web
+    container_name: upla-web
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  upla_pg:
