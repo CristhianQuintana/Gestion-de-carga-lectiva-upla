@@ -95,7 +95,8 @@ export class AutenticacionService {
       referenciaId: usuario.idUsuario,
       accion: 'LOGIN',
     });
-    return { ...this.perfil(usuario), csrfToken: csrf };
+    // sessionToken se expone para clientes cross-site donde el navegador bloquea cookies de terceros.
+    return { ...this.perfil(usuario), csrfToken: csrf, sessionToken: token };
   }
 
   async logout(identidad: IdentidadAutenticada | undefined, respuesta: Response): Promise<void> {

@@ -33,7 +33,12 @@ export class GuardiaSesion implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<Request & { user?: IdentidadAutenticada }>();
-    const token = request.cookies?.[COOKIE_SESION] as string | undefined;
+    const bearer = request.header('authorization');
+    const tokenBearer =
+      bearer && /^Bearer\s+/i.test(bearer) ? bearer.replace(/^Bearer\s+/i, '').trim() : undefined;
+    const token =
+      (request.cookies?.[COOKIE_SESION] as string | undefined) ||
+      (tokenBearer && tokenBearer.length > 0 ? tokenBearer : undefined);
     if (!token) {
       throw new UnauthorizedException('Su sesión expiró. Vuelva a iniciar sesión.');
     }

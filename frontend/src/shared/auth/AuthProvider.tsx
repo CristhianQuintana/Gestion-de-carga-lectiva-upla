@@ -1,6 +1,6 @@
 ﻿import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, EVENTO_SESION_INVALIDA, guardarCsrf, limpiarCsrf, Sesion } from '../api/client';
+import { api, EVENTO_SESION_INVALIDA, guardarTokens, limpiarTokens, Sesion } from '../api/client';
 
 interface AuthValue {
   sesion?: Sesion;
@@ -18,7 +18,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryFn: async () => {
       try {
         const sesion = await api<Sesion>('/autenticacion/sesion');
-        guardarCsrf(sesion.csrfToken);
+        guardarTokens(sesion);
         return sesion;
       } catch {
         return null;
@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function alExpirar() {
-      limpiarCsrf();
+      limpiarTokens();
       queryClient.setQueryData(['sesion'], null);
     }
     window.addEventListener(EVENTO_SESION_INVALIDA, alExpirar);
@@ -48,14 +48,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           method: 'POST',
           body: JSON.stringify({ correo, contrasena }),
         });
-        guardarCsrf(sesion.csrfToken);
+        guardarTokens(sesion);
         queryClient.setQueryData(['sesion'], sesion);
       },
       salir: async () => {
         try {
           await api('/autenticacion/logout', { method: 'POST' });
         } finally {
-          limpiarCsrf();
+          limpiarTokens();
           queryClient.setQueryData(['sesion'], null);
           queryClient.clear();
         }

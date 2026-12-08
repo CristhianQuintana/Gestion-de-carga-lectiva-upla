@@ -29,6 +29,12 @@ export class GuardiaCsrf implements CanActivate {
       return true;
     }
 
+    // Autenticación Bearer (SPA cross-site): el token no se envía automáticamente como cookie.
+    const authorization = request.header('authorization');
+    if (authorization && /^Bearer\s+\S+/i.test(authorization)) {
+      return true;
+    }
+
     const cookie = request.cookies?.[COOKIE_CSRF] as string | undefined;
     const encabezado = request.header('x-csrf-token');
     if (!cookie || !encabezado || !tokensCoinciden(encabezado, cookie)) {

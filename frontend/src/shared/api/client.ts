@@ -8,6 +8,7 @@ export class ApiError extends Error {
 }
 
 const CSRF_STORAGE = 'upla_csrf_token';
+const SESSION_STORAGE = 'upla_session_token';
 
 function leerCookie(nombre: string): string | null {
   const encontrada = document.cookie
@@ -19,20 +20,27 @@ function leerCookie(nombre: string): string | null {
   return decodeURIComponent(encontrada.slice(nombre.length + 1));
 }
 
-/** CSRF cross-origen: la cookie del API no es legible desde el frontend; se guarda tras login/sesión. */
-export function guardarCsrf(token: string | undefined | null): void {
-  if (!token) {
-    return;
+/** Tokens para SPA cross-site (cookies de terceros suelen bloquearse entre subdominios onrender.com). */
+export function guardarTokens(sesion: { csrfToken?: string; sessionToken?: string } | null | undefined): void {
+  if (sesion?.csrfToken) {
+    sessionStorage.setItem(CSRF_STORAGE, sesion.csrfToken);
   }
-  sessionStorage.setItem(CSRF_STORAGE, token);
+  if (sesion?.sessionToken) {
+    sessionStorage.setItem(SESSION_STORAGE, sesion.sessionToken);
+  }
 }
 
-export function limpiarCsrf(): void {
+export function limpiarTokens(): void {
   sessionStorage.removeItem(CSRF_STORAGE);
+  sessionStorage.removeItem(SESSION_STORAGE);
 }
 
 function leerCsrf(): string | null {
   return sessionStorage.getItem(CSRF_STORAGE) ?? leerCookie('upla_csrf');
+}
+
+function leerSessionToken(): string | null {
+  return sessionStorage.getItem(SESSION_STORAGE);
 }
 
 /**
@@ -56,22 +64,30 @@ function esSondaSesion(path: string): boolean {
   return path.includes('/autenticacion/sesion') || path.includes('/autenticacion/login');
 }
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const metodo = (init.method ?? 'GET').toUpperCase();
+function encabezadosAuth(init: RequestInit = {}): Headers {
   const headers = new Headers(init.headers);
   const esFormData = typeof FormData !== 'undefined' && init.body instanceof FormData;
   if (init.body && !headers.has('Content-Type') && !esFormData) {
     headers.set('Content-Type', 'application/json');
   }
+  const sessionToken = leerSessionToken();
+  if (sessionToken && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${sessionToken}`);
+  }
+  const metodo = (init.method ?? 'GET').toUpperCase();
   if (metodo !== 'GET' && metodo !== 'HEAD') {
     const csrf = leerCsrf();
     if (csrf) {
       headers.set('X-CSRF-Token', csrf);
     }
   }
+  return headers;
+}
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const respuesta = await fetch(apiUrl(path), {
     ...init,
-    headers,
+    headers: encabezadosAuth(init),
     credentials: 'include',
   });
   if (respuesta.status === 204) {
@@ -80,11 +96,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const cuerpo = (await respuesta.json().catch(() => ({}))) as {
     message?: string | string[];
     csrfToken?: string;
+    sessionToken?: string;
   };
   if (!respuesta.ok) {
-    // La sonda de sesión/login no debe expulsar una sesión recién establecida.
     if (respuesta.status === 401 && !esSondaSesion(path)) {
-      limpiarCsrf();
+      limpiarTokens();
       window.dispatchEvent(new CustomEvent(EVENTO_SESION_INVALIDA));
       throw new ApiError('Su sesión expiró. Vuelva a iniciar sesión.', 401);
     }
@@ -93,9 +109,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       : cuerpo.message ?? 'No se pudo completar la operación.';
     throw new ApiError(mensaje, respuesta.status);
   }
-  if (cuerpo.csrfToken) {
-    guardarCsrf(cuerpo.csrfToken);
-  }
+  guardarTokens(cuerpo);
   return cuerpo as T;
 }
 
@@ -119,13 +133,17 @@ export interface Sesion {
   roles: string[];
   permisos: string[];
   csrfToken?: string;
+  sessionToken?: string;
 }
 
 export async function descargar(path: string, nombre: string): Promise<void> {
-  const respuesta = await fetch(apiUrl(path), { credentials: 'include' });
+  const respuesta = await fetch(apiUrl(path), {
+    credentials: 'include',
+    headers: encabezadosAuth(),
+  });
   if (!respuesta.ok) {
     if (respuesta.status === 401) {
-      limpiarCsrf();
+      limpiarTokens();
       window.dispatchEvent(new CustomEvent(EVENTO_SESION_INVALIDA));
       throw new ApiError('Su sesión expiró. Vuelva a iniciar sesión.', 401);
     }

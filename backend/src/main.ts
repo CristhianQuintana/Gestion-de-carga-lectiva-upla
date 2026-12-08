@@ -26,7 +26,7 @@ async function bootstrap() {
   app.enableCors({
     origin: config.get<string>('FRONTEND_ORIGIN')?.split(',').map((item) => item.trim()),
     credentials: true,
-    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'Authorization'],
   });
   app.useGlobalPipes(
     new ValidationPipe({
