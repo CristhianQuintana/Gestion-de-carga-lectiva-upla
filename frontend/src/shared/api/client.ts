@@ -43,6 +43,10 @@ function leerSessionToken(): string | null {
   return sessionStorage.getItem(SESSION_STORAGE);
 }
 
+export function tieneSesionLocal(): boolean {
+  return Boolean(leerSessionToken());
+}
+
 /**
  * Base de la API (incluye el prefijo /api/v1).
  * Local: /api/v1 (proxy Vite) | Render: https://backend-eodu.onrender.com/api/v1

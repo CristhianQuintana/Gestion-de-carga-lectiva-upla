@@ -21,10 +21,7 @@ import { ReportesPage } from '../modules/propuesta/ReportesPage';
 import { EvaluacionPage } from '../modules/propuesta/EvaluacionPage';
 
 function Protegida({ children }: { children: ReactNode }) {
-  const { sesion, cargando } = useAuth();
-  if (cargando) {
-    return <div className="grid h-full place-items-center text-sm text-on-surface-variant">Validando sesión institucional...</div>;
-  }
+  const { sesion } = useAuth();
   if (!sesion) {
     return <Navigate to="/login" replace />;
   }
