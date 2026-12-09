@@ -35,7 +35,6 @@ export class EvaluacionService {
       orderBy: [{ codigoExpediente: 'asc' }, { capturadoEn: 'asc' }],
     });
     return {
-      nota: 'Pretest y postest se conservan por separado. SI-2..SI-6 requieren ficha/protocolo externo; no se inventan. RN-12: use el mismo codigoExpediente en ambas fases.',
       operativo: operativos,
       gl: operativos.filter((item) => item.familia === 'GL'),
       si: operativos.filter((item) => item.familia === 'SI'),

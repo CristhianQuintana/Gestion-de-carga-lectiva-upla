@@ -18,7 +18,6 @@ interface Indicador {
 }
 
 interface Respuesta {
-  nota: string;
   operativo: Indicador[];
   gl: Indicador[];
   si: Indicador[];
@@ -131,7 +130,7 @@ export function EvaluacionPage() {
       <PageHeader
         modulo="Evaluación"
         titulo="Indicadores observables GL y SI"
-        descripcion="GL-1..GL-8 y SI-1 se calculan del sistema. SI-2..SI-6 solo se registran desde protocolo externo. Pretest y postest no se mezclan."
+        descripcion="Consulta de indicadores de gestión lectiva y captura de evidencias por periodo."
         accion={null}
       />
       <div className="space-y-4 p-6">
@@ -145,7 +144,7 @@ export function EvaluacionPage() {
             ))}
           </select>
         </Campo>
-        <Aviso texto={aviso ?? datos?.nota ?? null} />
+        <Aviso texto={aviso} />
         <h2 className="text-[14px] font-bold">GL-1 … GL-8 (lectura operativa)</h2>
         {datos ? tabla(datos.gl ?? []) : null}
         <h2 className="text-[14px] font-bold">SI-1 … SI-6</h2>
@@ -156,7 +155,7 @@ export function EvaluacionPage() {
             className="space-y-3 rounded border border-outline-variant bg-white p-4"
             onSubmit={(evento: FormEvent) => evento.preventDefault()}
           >
-            <Campo etiqueta="Código de expediente (RN-12, mismo en pretest y postest)">
+            <Campo etiqueta="Código de expediente">
               <input
                 className={inputClase}
                 value={codigoExpediente}
@@ -167,9 +166,6 @@ export function EvaluacionPage() {
                 placeholder="Ej. EXP-2026-I-001"
               />
             </Campo>
-            <p className="text-[12px] text-on-surface-variant">
-              Opcional: registre SI-2..SI-6 solo si tiene ficha/protocolo externo. Vacío = no se inventa porcentaje.
-            </p>
             <div className="grid gap-3 md:grid-cols-2">
               {SI_EXTERNOS.map((codigo) => (
                 <div key={codigo} className="space-y-2 rounded border border-outline-variant/70 p-3">
