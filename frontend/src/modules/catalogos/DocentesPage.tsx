@@ -16,6 +16,7 @@ import {
   inputClase,
   mensajeError,
 } from '../../shared/components/ui';
+import { CampoContrasena, Credencial, EntregaCredencial } from '../usuarios/UsuariosPage';
 
 interface Docente {
   idDocente: string;
@@ -25,6 +26,7 @@ interface Docente {
   apellidos: string;
   correoInstitucional: string | null;
   estado: boolean;
+  tieneCuenta: boolean;
 }
 interface Dedicacion {
   idTipoDedicacion: string;
@@ -34,6 +36,9 @@ interface Dedicacion {
 export function DocentesPage() {
   const { sesion } = useAuth();
   const puedeEditar = tienePermiso(sesion?.permisos, 'docentes:crear');
+  const puedeCrearCuenta = tienePermiso(sesion?.permisos, 'usuarios:crear');
+  const [paraAcceso, setParaAcceso] = useState<Docente | null>(null);
+  const [credencial, setCredencial] = useState<Credencial | null>(null);
   const cliente = useQueryClient();
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -68,6 +73,37 @@ export function DocentesPage() {
       await cliente.invalidateQueries({ queryKey: ['docentes'] });
     },
   });
+
+  const crearAcceso = useMutation({
+    mutationFn: (cuerpo: Record<string, unknown>) =>
+      api('/usuarios', { method: 'POST', body: JSON.stringify(cuerpo) }),
+    onSuccess: async (_respuesta, cuerpo) => {
+      setParaAcceso(null);
+      setCredencial({
+        nombre: `${String(cuerpo.nombres)} ${String(cuerpo.apellidos)}`,
+        correo: String(cuerpo.correo),
+        contrasena: String(cuerpo.contrasena),
+      });
+      await cliente.invalidateQueries({ queryKey: ['docentes'] });
+      await cliente.invalidateQueries({ queryKey: ['usuarios'] });
+      await cliente.invalidateQueries({ queryKey: ['docentes-sin-cuenta'] });
+    },
+    onError: (error) => setAviso(mensajeError(error)),
+  });
+
+  function enviarAcceso(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (!paraAcceso) return;
+    const datos = new FormData(evento.currentTarget);
+    crearAcceso.mutate({
+      nombres: paraAcceso.nombres,
+      apellidos: paraAcceso.apellidos,
+      correo: String(datos.get('correo') ?? ''),
+      contrasena: String(datos.get('contrasena') ?? ''),
+      roles: ['DOCENTE'],
+      idDocente: paraAcceso.idDocente,
+    });
+  }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -113,22 +149,42 @@ export function DocentesPage() {
             {consulta.data?.meta.total ?? 0} docentes en el padrón
           </div>
         </div>
-        <Tabla columnas={['Código', 'Docente', 'Dedicación', 'Correo', 'Estado', '']}>
+        {!abierto && !paraAcceso ? <Aviso texto={aviso} /> : null}
+        <Tabla columnas={['Código', 'Docente', 'Dedicación', 'Correo', 'Acceso al sistema', 'Estado', '']}>
           {(consulta.data?.data ?? []).map((fila) => (
             <tr key={fila.idDocente} className="border-b border-outline-variant/60">
               <td className="px-3 py-2 font-mono text-primary">{fila.codigoDocente}</td>
               <td className="px-3 py-2">{fila.apellidos}, {fila.nombres}</td>
               <td className="px-3 py-2">{fila.dedicacion}</td>
               <td className="px-3 py-2">{fila.correoInstitucional ?? '—'}</td>
+              <td className="px-3 py-2 text-[12px]">
+                {fila.tieneCuenta ? (
+                  <span className="font-semibold text-primary">Con cuenta</span>
+                ) : (
+                  <span className="text-on-surface-variant">Sin cuenta</span>
+                )}
+              </td>
               <td className="px-3 py-2"><EstadoPill activo={fila.estado} /></td>
-              <td className="px-3 py-2 text-right">
+              <td className="space-x-3 px-3 py-2 text-right">
+                {puedeCrearCuenta && fila.estado && !fila.tieneCuenta ? (
+                  <button
+                    type="button"
+                    className="text-[12px] font-semibold text-primary"
+                    onClick={() => {
+                      setAviso(null);
+                      setParaAcceso(fila);
+                    }}
+                  >
+                    Crear acceso
+                  </button>
+                ) : null}
                 {puedeEditar && fila.estado ? (
                   <button type="button" className="text-[12px] font-semibold text-primary" onClick={() => desactivar.mutate(fila.idDocente)}>Desactivar</button>
                 ) : null}
               </td>
             </tr>
           ))}
-          {!consulta.data?.data.length ? <FilaVacia columnas={6} texto="El padrón no tiene docentes para este filtro." /> : null}
+          {!consulta.data?.data.length ? <FilaVacia columnas={7} texto="El padrón no tiene docentes para este filtro." /> : null}
         </Tabla>
         <Paginacion
           page={consulta.data?.meta.page ?? page}
@@ -160,6 +216,35 @@ export function DocentesPage() {
           </Campo>
           <Boton tipo="submit" disabled={crear.isPending}>Guardar docente</Boton>
         </form>
+      </Modal>
+      <Modal
+        titulo="Crear acceso del docente"
+        abierto={Boolean(paraAcceso)}
+        onCerrar={() => setParaAcceso(null)}
+      >
+        {paraAcceso ? (
+          <form className="space-y-3" onSubmit={enviarAcceso} key={paraAcceso.idDocente}>
+            <Aviso texto={aviso} />
+            <p className="text-[13px]">
+              {paraAcceso.codigoDocente} — {paraAcceso.apellidos}, {paraAcceso.nombres}. Se creará una cuenta con
+              rol DOCENTE vinculada a esta ficha.
+            </p>
+            <Campo etiqueta="Correo (usuario de ingreso)">
+              <input
+                name="correo"
+                type="email"
+                required
+                defaultValue={paraAcceso.correoInstitucional ?? ''}
+                className={inputClase}
+              />
+            </Campo>
+            <CampoContrasena etiqueta="Contraseña temporal" />
+            <Boton tipo="submit" disabled={crearAcceso.isPending}>Crear cuenta</Boton>
+          </form>
+        ) : null}
+      </Modal>
+      <Modal titulo="Cuenta creada" abierto={Boolean(credencial)} onCerrar={() => setCredencial(null)}>
+        {credencial ? <EntregaCredencial credencial={credencial} /> : null}
       </Modal>
     </div>
   );

@@ -1,7 +1,10 @@
+import { FormEvent, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { iniciales, tienePermiso } from '../api/client';
+import { api, iniciales, tienePermiso } from '../api/client';
 import { useAuth } from '../auth/AuthProvider';
 import { Icon } from './Icon';
+import { Aviso, Boton, Campo, Modal, inputClase, mensajeError } from './ui';
 
 type Enlace = {
   to: string;
@@ -39,6 +42,7 @@ const LOGO =
 export function AppShell() {
   const { sesion, salir } = useAuth();
   const navegar = useNavigate();
+  const [cambiarClave, setCambiarClave] = useState(false);
   if (!sesion) {
     return null;
   }
@@ -81,6 +85,14 @@ export function AppShell() {
           <button
             type="button"
             className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-low hover:text-primary"
+            title="Cambiar contraseña"
+            onClick={() => setCambiarClave(true)}
+          >
+            <Icon name="key" />
+          </button>
+          <button
+            type="button"
+            className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-low hover:text-primary"
             title="Cerrar sesión"
             onClick={() => {
               void salir().then(() => navegar('/login'));
@@ -120,6 +132,50 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+      <Modal titulo="Cambiar contraseña" abierto={cambiarClave} onCerrar={() => setCambiarClave(false)}>
+        {cambiarClave ? <CambiarContrasenaPropia onListo={() => setCambiarClave(false)} /> : null}
+      </Modal>
     </div>
+  );
+}
+
+function CambiarContrasenaPropia({ onListo }: { onListo: () => void }) {
+  const [aviso, setAviso] = useState<string | null>(null);
+  const cambiar = useMutation({
+    mutationFn: (cuerpo: { actual: string; nueva: string }) =>
+      api('/mi-cuenta/contrasena', { method: 'PATCH', body: JSON.stringify(cuerpo) }),
+    onSuccess: onListo,
+    onError: (error) => setAviso(mensajeError(error)),
+  });
+
+  function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const datos = new FormData(evento.currentTarget);
+    const nueva = String(datos.get('nueva') ?? '');
+    if (nueva !== String(datos.get('confirmacion') ?? '')) {
+      setAviso('La confirmación no coincide con la nueva contraseña.');
+      return;
+    }
+    setAviso(null);
+    cambiar.mutate({ actual: String(datos.get('actual') ?? ''), nueva });
+  }
+
+  return (
+    <form className="space-y-3" onSubmit={enviar}>
+      <Aviso texto={aviso} />
+      <Campo etiqueta="Contraseña actual">
+        <input name="actual" type="password" required autoComplete="current-password" className={inputClase} />
+      </Campo>
+      <Campo etiqueta="Nueva contraseña">
+        <input name="nueva" type="password" required minLength={10} autoComplete="new-password" className={inputClase} />
+      </Campo>
+      <Campo etiqueta="Confirmar nueva contraseña">
+        <input name="confirmacion" type="password" required minLength={10} autoComplete="new-password" className={inputClase} />
+      </Campo>
+      <p className="text-[11px] text-on-surface-variant">
+        Mínimo 10 caracteres con mayúscula, minúscula y número. Se cerrarán sus otras sesiones abiertas.
+      </p>
+      <Boton tipo="submit" disabled={cambiar.isPending}>Guardar contraseña</Boton>
+    </form>
   );
 }

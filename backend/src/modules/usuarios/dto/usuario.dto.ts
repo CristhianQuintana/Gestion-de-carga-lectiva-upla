@@ -1,4 +1,15 @@
-import { ArrayMinSize, IsArray, IsBoolean, IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { ROLES } from '../../seguridad/domain/permisos';
 
 export class CrearUsuarioDto {
@@ -25,6 +36,10 @@ export class CrearUsuarioDto {
   @ArrayMinSize(1)
   @IsIn(ROLES, { each: true })
   roles!: string[];
+
+  @IsOptional()
+  @Matches(/^\d+$/)
+  idDocente?: string;
 }
 
 export class EditarUsuarioDto {
@@ -50,6 +65,10 @@ export class EditarUsuarioDto {
   @ArrayMinSize(1)
   @IsIn(ROLES, { each: true })
   roles?: string[];
+
+  @IsOptional()
+  @Matches(/^\d+$/)
+  idDocente?: string;
 }
 
 export class CambiarContrasenaDto {
@@ -57,6 +76,18 @@ export class CambiarContrasenaDto {
   @MinLength(10)
   @MaxLength(200)
   contrasena!: string;
+}
+
+export class CambiarContrasenaPropiaDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  actual!: string;
+
+  @IsString()
+  @MinLength(10)
+  @MaxLength(200)
+  nueva!: string;
 }
 
 export class CambiarEstadoDto {

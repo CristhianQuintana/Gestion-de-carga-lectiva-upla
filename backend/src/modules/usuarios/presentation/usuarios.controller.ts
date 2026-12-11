@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Query }
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { Permisos } from '../../../shared/decorators/seguridad.decorators';
+import { Autenticado, Permisos } from '../../../shared/decorators/seguridad.decorators';
 import { UsuarioActual } from '../../../shared/decorators/usuario-actual.decorator';
 import { PaginacionDto } from '../../../shared/http/paginacion';
 import { IdentidadAutenticada } from '../../seguridad/domain/identidad';
@@ -10,6 +10,7 @@ import { PERMISOS } from '../../seguridad/domain/permisos';
 import { UsuariosService } from '../application/usuarios.service';
 import {
   CambiarContrasenaDto,
+  CambiarContrasenaPropiaDto,
   CambiarEstadoDto,
   CrearUsuarioDto,
   EditarUsuarioDto,
@@ -49,6 +50,23 @@ export class UsuariosController {
   @ApiOperation({ summary: 'Crear un usuario y asignar roles' })
   crear(@Body() dto: CrearUsuarioDto, @UsuarioActual() actor: IdentidadAutenticada) {
     return this.usuarios.crear(dto, actor.idUsuario);
+  }
+
+  @Get('usuarios/docentes-sin-cuenta')
+  @Permisos(PERMISOS.USUARIOS_CREAR)
+  @ApiOperation({ summary: 'Listar fichas docentes activas que aún no tienen cuenta de acceso' })
+  docentesSinCuenta() {
+    return this.usuarios.docentesSinCuenta();
+  }
+
+  @Patch('mi-cuenta/contrasena')
+  @Autenticado()
+  @ApiOperation({ summary: 'Cambiar la contraseña propia y cerrar las demás sesiones' })
+  contrasenaPropia(
+    @Body() dto: CambiarContrasenaPropiaDto,
+    @UsuarioActual() actor: IdentidadAutenticada,
+  ) {
+    return this.usuarios.cambiarContrasenaPropia(actor, dto);
   }
 
   @Patch('usuarios/:id')

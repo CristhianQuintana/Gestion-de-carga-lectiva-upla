@@ -171,3 +171,15 @@ export function tienePermiso(permisos: readonly string[] | undefined, codigo: st
 export function iniciales(nombres: string, apellidos: string): string {
   return `${nombres.charAt(0)}${apellidos.charAt(0)}`.toUpperCase();
 }
+
+export function generarContrasenaTemporal(): string {
+  const grupos = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnpqrstuvwxyz', '23456789'];
+  const todos = grupos.join('');
+  const azar = new Uint32Array(12);
+  crypto.getRandomValues(azar);
+  const caracteres = Array.from(azar, (valor, indice) => {
+    const fuente = indice < grupos.length ? grupos[indice] : todos;
+    return fuente[valor % fuente.length];
+  });
+  return `Upla-${caracteres.join('')}`;
+}

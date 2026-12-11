@@ -345,6 +345,7 @@ export class CatalogosService {
         apellidos: fila.apellidos,
         correoInstitucional: fila.correoInstitucional,
         estado: fila.estado,
+        tieneCuenta: fila.idUsuario !== null,
       })),
       meta: metaPaginacion(total, page, pageSize),
     };
